@@ -4,12 +4,12 @@
 
 ## 下载安装
 
-前往本仓库的 **[Releases 页面](https://github.com/Apollo465/orbit-stars/releases/latest)** 下载对应平台安装包：
+可直接点击下方链接下载最新版本，或前往 **[Releases 页面](https://github.com/Apollo465/orbit-stars/releases/latest)** 查看全部发布说明与校验值：
 
-| 平台 | 安装包 | 系统要求 | 说明 |
+| 平台 | 直接下载 | 系统要求 | 说明 |
 | --- | --- | --- | --- |
-| **Windows** | `Orbit-v1.0.8-Windows-Setup.exe` | Windows 10 / 11 (64 位) | 标准安装向导，支持自选安装目录、桌面与开始菜单快捷方式、原生文件保存与导出，卸载时自动保留本地打卡数据 |
-| **Android** | `Orbit-v1.0.8.apk` | Android 7.0+ (API 24+) | 直接安装使用，支持拍照/相册记录、本地备份导出与高清纪念海报保存 |
+| **Windows** | **[Orbit-v1.0.8-Windows-Setup.exe](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.8/Orbit-v1.0.8-Windows-Setup.exe)** | Windows 10 / 11 (64 位) | 标准安装向导，支持自选安装目录、桌面与开始菜单快捷方式、原生文件保存与导出，卸载时自动保留本地打卡数据 |
+| **Android** | **[Orbit-v1.0.8.apk](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.8/Orbit-v1.0.8.apk)** | Android 7.0+ (API 24+) | 直接安装使用，支持拍照/相册记录、本地备份导出与高清纪念海报保存 |
 
 > **提示**：Windows 安装包目前为开源未签名版本，首次下载运行时如触发 Windows Defender SmartScreen 提示，点击「更多信息」→「仍要运行」即可完成安装。
 
