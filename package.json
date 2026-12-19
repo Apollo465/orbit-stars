@@ -1,6 +1,6 @@
 {
   "name": "orbit-stars",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "铸星 · Orbit — 深空星体自律观测台（纯本地离线打卡应用）",
   "author": "Orbit",
   "main": "desktop/main.js",

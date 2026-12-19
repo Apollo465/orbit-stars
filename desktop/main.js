@@ -91,7 +91,7 @@ function getWindowStatePath() {
 }
 
 function loadWindowState() {
-  const defaults = { width: 1280, height: 840, maximized: false };
+  const defaults = { width: 1120, height: 800, maximized: false };
   try {
     const raw = fs.readFileSync(getWindowStatePath(), "utf8");
     const parsed = JSON.parse(raw);
@@ -244,6 +244,33 @@ function createMainWindow() {
 
   win.once("ready-to-show", () => {
     win.show();
+    if (process.env.ORBIT_CAPTURE_DIR) {
+      const outDir = process.env.ORBIT_CAPTURE_DIR;
+      const runCapture = async () => {
+        try {
+          fs.mkdirSync(outDir, { recursive: true });
+          const pages = [
+            { id: "home", btn: "#navHomeBtn", file: "win-page1-home.png" },
+            { id: "record", btn: "#navRecordBtn", file: "win-page2-record.png" },
+            { id: "cosmos", btn: "#navCosmosBtn", file: "win-page3-cosmos.png" }
+          ];
+          await new Promise((r) => setTimeout(r, 1200));
+          for (const p of pages) {
+            await win.webContents.executeJavaScript(`document.querySelector('${p.btn}')?.click()`);
+            await new Promise((r) => setTimeout(r, 650));
+            const img = await win.webContents.capturePage();
+            fs.writeFileSync(path.join(outDir, p.file), img.toPNG());
+          }
+          console.log("ORBIT_CAPTURE_OK");
+          app.quit();
+        } catch (err) {
+          console.error("ORBIT_CAPTURE_ERR=" + err.message);
+          app.exit(1);
+        }
+      };
+      runCapture();
+      return;
+    }
     if (process.env.ORBIT_SMOKE_TEST === "1") {
       setTimeout(() => {
         win.webContents

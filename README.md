@@ -1,38 +1,91 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="118" height="118" alt="铸星 · Orbit 图标" />
+
 # 铸星 · Orbit
 
-深空星体自律观测台 — 纯本地离线的极简习惯打卡应用。每一次坚持都在宇宙中点亮并铸就一颗属于你的星体，所有打卡记录与照片均保存在本地设备，无需账号、无云端追踪。
+**深空星体自律观测台 — 纯本地离线习惯打卡应用**
+
+*安静记录，只与昨天的自己对话 · 每一次坚持，都在宇宙中亲手点亮并铸就一颗属于你的星体*
+
+[![Version](https://img.shields.io/badge/release-v1.0.9-F2B857?style=flat-square)](https://github.com/Apollo465/orbit-stars/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-13223A?style=flat-square&logo=windows)](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9-Windows-Setup.exe)
+[![Android](https://img.shields.io/badge/Android-7.0%2B%20APK-1B7F5C?style=flat-square&logo=android)](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9.apk)
+[![Offline](https://img.shields.io/badge/100%25%20离线-纯本地存储-5A6B8C?style=flat-square)](#-核心特性)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+</div>
+
+---
 
 ## 下载安装
 
-可直接点击下方链接下载最新版本，或前往 **[Releases 页面](https://github.com/Apollo465/orbit-stars/releases/latest)** 查看全部发布说明与校验值：
+直接点击下方链接下载最新 **`v1.0.9`** 安装包，或前往 **[Releases 页面](https://github.com/Apollo465/orbit-stars/releases/latest)** 查看更新说明与 SHA-256 校验值：
 
 | 平台 | 直接下载 | 系统要求 | 说明 |
 | --- | --- | --- | --- |
-| **Windows** | **[Orbit-v1.0.8-Windows-Setup.exe](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.8/Orbit-v1.0.8-Windows-Setup.exe)** | Windows 10 / 11 (64 位) | 标准安装向导，支持自选安装目录、桌面与开始菜单快捷方式、原生文件保存与导出，卸载时自动保留本地打卡数据 |
-| **Android** | **[Orbit-v1.0.8.apk](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.8/Orbit-v1.0.8.apk)** | Android 7.0+ (API 24+) | 直接安装使用，支持拍照/相册记录、本地备份导出与高清纪念海报保存 |
+| **Windows** | **[Orbit-v1.0.9-Windows-Setup.exe](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9-Windows-Setup.exe)** | Windows 10 / 11 (64 位) | 标准中文安装向导，支持自选安装目录、桌面与开始菜单快捷方式、三页极简桌面布局、原生「另存为」导出；卸载时自动保留本地打卡数据 |
+| **Android** | **[Orbit-v1.0.9.apk](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9.apk)** | Android 7.0+ (API 24+) | 全新自适应图标，直接安装使用；支持拍照/相册留影、本地备份导出与高清纪念海报保存 |
 
-> **提示**：Windows 安装包目前为开源未签名版本，首次下载运行时如触发 Windows Defender SmartScreen 提示，点击「更多信息」→「仍要运行」即可完成安装。
+> **提示**：Windows 安装包目前为开源未签名版本，首次下载运行时如触发 Windows Defender SmartScreen 提示，点击「更多信息」→「仍要运行」即可正常安装。
+
+---
+
+## 应用界面预览
+
+Windows 桌面端与 Android 手机端统一采用 **「星辰 / 日历 / 星图」三页极简架构**，告别信息堆砌，聚焦每日自律仪式感（Windows 端支持底部悬浮胶囊切换，也支持 `Ctrl + 1 / 2 / 3` 快捷键切换）。
+
+### 1. 星辰 · 沉浸式 3D 星体观测台
+每天点亮一次习惯，实时见证星体从星尘凝聚到完整成形的演化过程；支持鼠标/双指自由拖动、缩放星体，以及点亮后的昼夜氛围切换。
+
+<p align="center">
+  <img src="docs/images/desktop-home.png" width="92%" alt="星辰观测台 — 主页面" />
+</p>
+
+### 2. 日历 · 打卡月历与今日手账
+左侧清晰呈现整月打卡星历，右侧联动记录当日状态胶囊（精力满满 / 咬牙拿下 / 渐入佳境 / 平静安稳）、训练或心境微记，以及每日最多 5 张本地留影照片。
+
+<p align="center">
+  <img src="docs/images/desktop-record.png" width="92%" alt="打卡日历与今日手账 — 第二页" />
+</p>
+
+### 3. 星图 · 成长殿堂与观测台设置
+一览当前习惯演化进度、已铸星体殿堂（支持严格模式 / 护星盾模式切换），并内置宇宙演化预览、打卡风铃音效以及一键含照片备份与恢复。
+
+<p align="center">
+  <img src="docs/images/desktop-cosmos.png" width="92%" alt="星图殿堂与设置中心 — 第三页" />
+</p>
+
+---
 
 ## 核心特性
 
-- **100% 本地离线运行**：内置字体与完整星体演化渲染引擎，断网可用，数据保存在本地（`localStorage` + `IndexedDB` 离线照片库）。
-- **跨端数据互通**：Windows 端与 Android 端均支持一键导出/导入含照片的 `.json` 备份文件，换机或跨平台迁移无忧。
-- **高清纪念海报 & 照片保存**：支持将星体演化成果导出为高清 PNG 海报，通过系统原生「另存为」对话框保存到任意位置。
+- **100% 纯本地离线运行**：内置字体与完整 3D 星体演化渲染引擎，无需注册账号、无云端追踪、断网可用；所有文字与照片均保存在本机（`localStorage` + `IndexedDB` 离线照片库）。
+- **宏大星体演化体系**：内置太阳系 10 大天体与深空 7 大巨星/黑洞演化阶段，支持自定义习惯轨道（健身自律、戒烟、早睡、阅读等）与自由预览全阶段天体形态。
+- **双端统一体验，数据无缝互通**：Windows 安装包与 Android APK 共享同一套数据备份格式，点击「导出本地备份」即可打包全部习惯、日记与照片为单个 `.json` 文件，跨设备导入无损恢复。
+- **高清纪念海报与原生保存**：每铸就一颗星体，均可一键生成高清 PNG 纪念海报，通过系统原生「另存为」对话框保存到任意位置。
+
+---
 
 ## 项目结构
 
 ```text
 .
-├── index.html          # 应用核心前端（Windows 与 Android 共用）
-├── fonts/              # 本地离线字体资源
-├── desktop/            # Windows 桌面端（Electron + NSIS）
-│   ├── main.js         # 主进程（app://orbit 持久化源、原生保存对话框、深浅色主题联动）
-│   ├── preload.js      # 安全桥接 window.OrbitNative
-│   ├── after-pack.js   # Windows 可执行文件图标与版本信息注入
-│   └── build/          # Windows 应用图标（icon.ico / icon.png）
-├── app/                # Android 原生 WebView 壳层（Gradle 工程）
-└── package.json        # Windows 打包配置（electron-builder）
+├── index.html                    # 应用核心前端（Windows 与 Android 共用）
+├── fonts/                        # 本地离线字体资源（woff2）
+├── docs/images/                  # 应用图标与界面展示截图
+├── desktop/                      # Windows 桌面端（Electron + NSIS）
+│   ├── main.js                   # 主进程（app://orbit 持久化源、原生保存、主题联动）
+│   ├── preload.js                # 安全桥接 window.OrbitNative
+│   ├── after-pack.js             # Windows EXE 图标与版本信息注入
+│   ├── scripts/generate-icon.py  # 高清应用图标生成脚本
+│   └── build/                    # Windows 图标（icon.ico / icon.png）
+├── app/                          # Android 原生 WebView 工程（Gradle）
+├── package.json                  # Windows 构建配置（electron-builder）
+└── LICENSE                       # MIT 开源协议
 ```
+
+---
 
 ## 从源码构建
 
@@ -45,27 +98,28 @@ npm install
 npm run dist:win
 ```
 
-构建完成后，安装包位于 `dist-win/铸星-Orbit-v1.0.8-Windows-Setup.exe`。
-
-如需本地开发运行：
-
-```bash
-npm start
-```
+构建完成后，安装包位于 `dist-win/铸星-Orbit-v1.0.9-Windows-Setup.exe`。本地开发启动可执行 `npm start`。
 
 ### 2. 构建 Android 安装包（`.apk`）
 
-环境要求：JDK 17、Android SDK（API 36）
+环境要求：JDK 17 / 21、Android SDK（compileSdk 36）
 
 ```bash
 # Windows
-.\gradlew.bat assembleRelease
+.\gradlew.bat assembleDebug
 
 # macOS / Linux
-./gradlew assembleRelease
+./gradlew assembleDebug
 ```
 
-## 数据备份说明
+---
 
-- **Windows 端数据位置**：`%APPDATA%\orbit-stars\`（卸载程序不会清除你的打卡记录与照片）
-- 建议定期在应用内点击导出备份，将 `.json` 备份文件妥善保存。
+## 数据与隐私说明
+
+- **Windows 数据位置**：`%APPDATA%\orbit-stars\`（卸载或覆盖升级安装包均**不会**删除你的本地打卡记录与照片）
+- **Android 数据位置**：应用私有 WebView 存储空间（`localStorage` + `IndexedDB`）
+- 建议定期在「星图 → 观测台设置 → 导出本地备份」中保存 `.json` 备份文件，换设备或重装系统时可一键无损恢复。
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。
