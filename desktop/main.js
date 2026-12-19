@@ -382,37 +382,75 @@ ipcMain.on("orbit:set-theme", (event, lightBackground) => {
 
 ipcMain.handle("orbit:check-update", async () => {
   const apiUrl = "https://api.github.com/repos/Apollo465/orbit-stars/releases/latest";
-  try {
+  const webLatestUrl = "https://github.com/Apollo465/orbit-stars/releases/latest";
+  const ua = `Orbit-Stars-Windows/${app.getVersion()}`;
+
+  const fetchJsonWithTimeout = async (url, accept) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
-    const res = await net.fetch(apiUrl, {
-      method: "GET",
-      signal: controller.signal,
-      headers: {
-        Accept: "application/vnd.github+json",
-        "User-Agent": `Orbit-Stars-Windows/${app.getVersion()}`
-      }
-    });
-    clearTimeout(timer);
-    if (!res.ok) {
-      return { ok: false, status: res.status, error: `HTTP ${res.status}` };
+    try {
+      const res = await net.fetch(url, {
+        method: "GET",
+        signal: controller.signal,
+        headers: { Accept: accept, "User-Agent": ua }
+      });
+      if (!res.ok) return { ok: false, status: res.status };
+      const data = await res.json();
+      return { ok: true, data };
+    } finally {
+      clearTimeout(timer);
     }
-    const data = await res.json();
-    return {
-      ok: true,
-      tagName: String(data.tag_name || ""),
-      name: String(data.name || data.tag_name || ""),
-      body: String(data.body || ""),
-      htmlUrl: String(data.html_url || "https://github.com/Apollo465/orbit-stars/releases/latest"),
-      publishedAt: String(data.published_at || ""),
-      assets: Array.isArray(data.assets)
-        ? data.assets.map((a) => ({
-            name: String(a.name || ""),
-            size: Number(a.size || 0),
-            downloadUrl: String(a.browser_download_url || "")
-          }))
-        : []
-    };
+  };
+
+  try {
+    // 1. Try GitHub REST API first (includes full release notes & exact asset sizes)
+    const apiRes = await fetchJsonWithTimeout(apiUrl, "application/vnd.github+json");
+    if (apiRes.ok && apiRes.data && apiRes.data.tag_name) {
+      const data = apiRes.data;
+      return {
+        ok: true,
+        tagName: String(data.tag_name || ""),
+        name: String(data.name || data.tag_name || ""),
+        body: String(data.body || ""),
+        htmlUrl: String(data.html_url || webLatestUrl),
+        publishedAt: String(data.published_at || ""),
+        assets: Array.isArray(data.assets)
+          ? data.assets.map((a) => ({
+              name: String(a.name || ""),
+              size: Number(a.size || 0),
+              downloadUrl: String(a.browser_download_url || "")
+            }))
+          : []
+      };
+    }
+
+    // 2. Fallback to rate-limit-free github.com web JSON endpoint (never hits 60/hr API quota!)
+    const webRes = await fetchJsonWithTimeout(webLatestUrl, "application/json");
+    if (webRes.ok && webRes.data && webRes.data.tag_name) {
+      const tag = String(webRes.data.tag_name);
+      return {
+        ok: true,
+        tagName: tag,
+        name: `铸星 · Orbit ${tag}`,
+        body: "",
+        htmlUrl: `https://github.com/Apollo465/orbit-stars/releases/tag/${encodeURIComponent(tag)}`,
+        publishedAt: "",
+        assets: [
+          {
+            name: `Orbit-${tag}-Windows-Setup.exe`,
+            size: 0,
+            downloadUrl: `https://github.com/Apollo465/orbit-stars/releases/download/${encodeURIComponent(tag)}/Orbit-${encodeURIComponent(tag)}-Windows-Setup.exe`
+          },
+          {
+            name: `Orbit-${tag}.apk`,
+            size: 0,
+            downloadUrl: `https://github.com/Apollo465/orbit-stars/releases/download/${encodeURIComponent(tag)}/Orbit-${encodeURIComponent(tag)}.apk`
+          }
+        ]
+      };
+    }
+
+    return { ok: false, error: apiRes.status ? `HTTP ${apiRes.status}` : "Network error" };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : "Network error" };
   }

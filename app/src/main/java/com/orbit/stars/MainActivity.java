@@ -476,28 +476,46 @@ public final class MainActivity extends Activity {
         return safe.isEmpty() ? "orbit-export" : safe;
     }
 
+    private JSONObject httpGetJson(String rawUrl, String acceptHeader) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(rawUrl);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(12000);
+            conn.setReadTimeout(12000);
+            conn.setRequestProperty("Accept", acceptHeader);
+            conn.setRequestProperty("User-Agent", "Orbit-Stars-Android/1.0.9");
+            int code = conn.getResponseCode();
+            if (code >= 200 && code < 300) {
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        sb.append(line);
+                    }
+                }
+                return new JSONObject(sb.toString());
+            }
+            return null;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
     private void fetchLatestReleaseForWeb() {
         new Thread(() -> {
             JSONObject out = new JSONObject();
-            HttpURLConnection conn = null;
             try {
-                URL url = new URL("https://api.github.com/repos/Apollo465/orbit-stars/releases/latest");
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("GET");
-                conn.setConnectTimeout(12000);
-                conn.setReadTimeout(12000);
-                conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setRequestProperty("User-Agent", "Orbit-Stars-Android/1.0.9");
-                int code = conn.getResponseCode();
-                if (code >= 200 && code < 300) {
-                    StringBuilder sb = new StringBuilder();
-                    try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = br.readLine()) != null) {
-                            sb.append(line);
-                        }
-                    }
-                    JSONObject data = new JSONObject(sb.toString());
+                // 1. Try GitHub REST API first (full notes & asset sizes)
+                JSONObject data = httpGetJson(
+                        "https://api.github.com/repos/Apollo465/orbit-stars/releases/latest",
+                        "application/vnd.github+json"
+                );
+                if (data != null && !data.optString("tag_name", "").isEmpty()) {
                     out.put("ok", true);
                     out.put("tagName", data.optString("tag_name", ""));
                     out.put("name", data.optString("name", data.optString("tag_name", "")));
@@ -520,19 +538,41 @@ public final class MainActivity extends Activity {
                     }
                     out.put("assets", dstAssets);
                 } else {
-                    out.put("ok", false);
-                    out.put("status", code);
-                    out.put("error", "HTTP " + code);
+                    // 2. Fallback to rate-limit-free github.com web JSON endpoint
+                    JSONObject webData = httpGetJson(
+                            "https://github.com/Apollo465/orbit-stars/releases/latest",
+                            "application/json"
+                    );
+                    if (webData != null && !webData.optString("tag_name", "").isEmpty()) {
+                        String tag = webData.optString("tag_name", "");
+                        out.put("ok", true);
+                        out.put("tagName", tag);
+                        out.put("name", "铸星 · Orbit " + tag);
+                        out.put("body", "");
+                        out.put("htmlUrl", "https://github.com/Apollo465/orbit-stars/releases/tag/" + tag);
+                        out.put("publishedAt", "");
+                        JSONArray dstAssets = new JSONArray();
+                        JSONObject apkAsset = new JSONObject();
+                        apkAsset.put("name", "Orbit-" + tag + ".apk");
+                        apkAsset.put("size", 0);
+                        apkAsset.put("downloadUrl", "https://github.com/Apollo465/orbit-stars/releases/download/" + tag + "/Orbit-" + tag + ".apk");
+                        dstAssets.put(apkAsset);
+                        JSONObject winAsset = new JSONObject();
+                        winAsset.put("name", "Orbit-" + tag + "-Windows-Setup.exe");
+                        winAsset.put("size", 0);
+                        winAsset.put("downloadUrl", "https://github.com/Apollo465/orbit-stars/releases/download/" + tag + "/Orbit-" + tag + "-Windows-Setup.exe");
+                        dstAssets.put(winAsset);
+                        out.put("assets", dstAssets);
+                    } else {
+                        out.put("ok", false);
+                        out.put("error", "Unable to fetch latest release");
+                    }
                 }
             } catch (Exception e) {
                 try {
                     out.put("ok", false);
                     out.put("error", e.getMessage() == null ? "Network error" : e.getMessage());
                 } catch (Exception ignored) {
-                }
-            } finally {
-                if (conn != null) {
-                    conn.disconnect();
                 }
             }
             final String jsonPayload = JSONObject.quote(out.toString());
