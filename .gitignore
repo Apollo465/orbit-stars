@@ -1,0 +1,22 @@
+# Dependencies & local machine config
+node_modules/
+local.properties
+
+# Android Gradle build artifacts
+.gradle/
+/build/
+app/build/
+*.iml
+.idea/
+
+# Windows Electron build artifacts
+dist-win/
+
+# Release binaries (upload these to GitHub Releases instead of committing to git)
+*.apk
+*.exe
+*.blockmap
+
+# OS & editor files
+.DS_Store
+Thumbs.db
