@@ -24,10 +24,17 @@ import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4101;
@@ -469,7 +476,93 @@ public final class MainActivity extends Activity {
         return safe.isEmpty() ? "orbit-export" : safe;
     }
 
+    private void fetchLatestReleaseForWeb() {
+        new Thread(() -> {
+            JSONObject out = new JSONObject();
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/Apollo465/orbit-stars/releases/latest");
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(12000);
+                conn.setReadTimeout(12000);
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("User-Agent", "Orbit-Stars-Android/1.0.9");
+                int code = conn.getResponseCode();
+                if (code >= 200 && code < 300) {
+                    StringBuilder sb = new StringBuilder();
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line);
+                        }
+                    }
+                    JSONObject data = new JSONObject(sb.toString());
+                    out.put("ok", true);
+                    out.put("tagName", data.optString("tag_name", ""));
+                    out.put("name", data.optString("name", data.optString("tag_name", "")));
+                    out.put("body", data.optString("body", ""));
+                    out.put("htmlUrl", data.optString("html_url", "https://github.com/Apollo465/orbit-stars/releases/latest"));
+                    out.put("publishedAt", data.optString("published_at", ""));
+                    JSONArray srcAssets = data.optJSONArray("assets");
+                    JSONArray dstAssets = new JSONArray();
+                    if (srcAssets != null) {
+                        for (int i = 0; i < srcAssets.length(); i++) {
+                            JSONObject a = srcAssets.optJSONObject(i);
+                            if (a != null) {
+                                JSONObject item = new JSONObject();
+                                item.put("name", a.optString("name", ""));
+                                item.put("size", a.optLong("size", 0));
+                                item.put("downloadUrl", a.optString("browser_download_url", ""));
+                                dstAssets.put(item);
+                            }
+                        }
+                    }
+                    out.put("assets", dstAssets);
+                } else {
+                    out.put("ok", false);
+                    out.put("status", code);
+                    out.put("error", "HTTP " + code);
+                }
+            } catch (Exception e) {
+                try {
+                    out.put("ok", false);
+                    out.put("error", e.getMessage() == null ? "Network error" : e.getMessage());
+                } catch (Exception ignored) {
+                }
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+            final String jsonPayload = JSONObject.quote(out.toString());
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript("window.orbitNativeUpdateResult && window.orbitNativeUpdateResult(" + jsonPayload + ")", null);
+                }
+            });
+        }).start();
+    }
+
+    private void openExternalUrl(String rawUrl) {
+        try {
+            if (rawUrl == null || !(rawUrl.startsWith("https://") || rawUrl.startsWith("http://"))) {
+                return;
+            }
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(rawUrl));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception error) {
+            Toast.makeText(this, "无法打开浏览器下载链接", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private final class OrbitNativeBridge {
+        @JavascriptInterface
+        public String getPlatform() {
+            return "android";
+        }
+
         @JavascriptInterface
         public void saveFile(String filename, String mimeType, String content) {
             runOnUiThread(() -> requestSaveFile(filename, mimeType, content));
@@ -478,6 +571,16 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void setSystemBarStyle(boolean lightBackground) {
             runOnUiThread(() -> applySystemBarAppearance(lightBackground));
+        }
+
+        @JavascriptInterface
+        public void checkForUpdates() {
+            fetchLatestReleaseForWeb();
+        }
+
+        @JavascriptInterface
+        public void openExternal(String url) {
+            runOnUiThread(() -> openExternalUrl(url));
         }
     }
 

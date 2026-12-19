@@ -5,6 +5,7 @@ const {
   dialog,
   ipcMain,
   nativeTheme,
+  net,
   protocol,
   screen,
   session,
@@ -376,6 +377,57 @@ ipcMain.on("orbit:set-theme", (event, lightBackground) => {
   const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
   if (win && !win.isDestroyed()) {
     win.setBackgroundColor(isLight ? "#FDF2DF" : "#101529");
+  }
+});
+
+ipcMain.handle("orbit:check-update", async () => {
+  const apiUrl = "https://api.github.com/repos/Apollo465/orbit-stars/releases/latest";
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    const res = await net.fetch(apiUrl, {
+      method: "GET",
+      signal: controller.signal,
+      headers: {
+        Accept: "application/vnd.github+json",
+        "User-Agent": `Orbit-Stars-Windows/${app.getVersion()}`
+      }
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      return { ok: false, status: res.status, error: `HTTP ${res.status}` };
+    }
+    const data = await res.json();
+    return {
+      ok: true,
+      tagName: String(data.tag_name || ""),
+      name: String(data.name || data.tag_name || ""),
+      body: String(data.body || ""),
+      htmlUrl: String(data.html_url || "https://github.com/Apollo465/orbit-stars/releases/latest"),
+      publishedAt: String(data.published_at || ""),
+      assets: Array.isArray(data.assets)
+        ? data.assets.map((a) => ({
+            name: String(a.name || ""),
+            size: Number(a.size || 0),
+            downloadUrl: String(a.browser_download_url || "")
+          }))
+        : []
+    };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : "Network error" };
+  }
+});
+
+ipcMain.handle("orbit:open-external", async (_event, rawUrl) => {
+  try {
+    const parsed = new URL(String(rawUrl || ""));
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return { ok: false };
+    }
+    await shell.openExternal(parsed.toString());
+    return { ok: true };
+  } catch (_) {
+    return { ok: false };
   }
 });
 

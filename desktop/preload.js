@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("OrbitNative", {
   platform: "windows",
+  appVersion: "1.0.9",
   saveFile(filename, mimeType, content) {
     ipcRenderer
       .invoke("orbit:save-file", {
@@ -22,5 +23,11 @@ contextBridge.exposeInMainWorld("OrbitNative", {
   },
   setSystemBarStyle(lightBackground) {
     ipcRenderer.send("orbit:set-theme", Boolean(lightBackground));
+  },
+  checkForUpdates() {
+    return ipcRenderer.invoke("orbit:check-update");
+  },
+  openExternal(url) {
+    return ipcRenderer.invoke("orbit:open-external", String(url || ""));
   }
 });

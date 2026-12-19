@@ -2541,10 +2541,80 @@ body[data-lit="true"] .topbar-habit-tag .th-dot {
 .setting-ico.ico-amber  { color: #F4C873; background: rgba(244, 196, 108, 0.14); border-color: rgba(244, 196, 108, 0.24); }
 .setting-ico.ico-jade   { color: #67DDD0; background: rgba(78, 208, 194, 0.14); border-color: rgba(78, 208, 194, 0.24); }
 .setting-ico.ico-coral  { color: #F497A8; background: rgba(238, 128, 148, 0.14); border-color: rgba(238, 128, 148, 0.24); }
+.setting-ico.ico-sky    { color: #7CCBF2; background: rgba(102, 184, 240, 0.14); border-color: rgba(102, 184, 240, 0.26); }
 body[data-lit="true"] .setting-ico.ico-violet { background: #EFEAFE; border-color: rgba(109, 75, 216, 0.20); color: #6845D4; }
 body[data-lit="true"] .setting-ico.ico-amber  { background: #FEF3DC; border-color: rgba(208, 128, 34, 0.24); color: #C26A12; }
 body[data-lit="true"] .setting-ico.ico-jade   { background: #E3F9F4; border-color: rgba(14, 136, 122, 0.22); color: #0D7F73; }
 body[data-lit="true"] .setting-ico.ico-coral  { background: #FDECEF; border-color: rgba(198, 70, 92, 0.22); color: #C44358; }
+body[data-lit="true"] .setting-ico.ico-sky    { background: #E6F3FF; border-color: rgba(34, 118, 214, 0.22); color: #1B64C2; }
+
+.update-ver-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.update-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-family: var(--font-tech);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.update-badge.is-new {
+  background: rgba(244, 196, 118, 0.18);
+  border-color: rgba(244, 196, 118, 0.42);
+  color: #FFE3A8;
+}
+body[data-lit="true"] .update-badge {
+  background: rgba(20, 44, 82, 0.06);
+  border-color: rgba(20, 44, 82, 0.14);
+  color: #364B6B;
+}
+body[data-lit="true"] .update-badge.is-new {
+  background: #FFF3D8;
+  border-color: rgba(208, 128, 34, 0.34);
+  color: #A8570D;
+}
+.update-notes {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 26, 0.46);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.65;
+  max-height: 190px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+body[data-lit="true"] .update-notes {
+  background: rgba(242, 247, 255, 0.92);
+  border-color: rgba(20, 44, 82, 0.12);
+  color: #2A3D58;
+}
+.update-meta {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.setting-row.is-checking .setting-ico svg {
+  animation: orbitSpin 0.95s linear infinite;
+}
 .setting-body {
   flex: 1;
   min-width: 0;
@@ -3447,6 +3517,19 @@ body.phone-preview .toast { bottom: 82px; }
               <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
             </span>
           </button>
+
+          <button class="setting-row" id="checkUpdateBtn" type="button">
+            <span class="setting-ico ico-sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><polyline points="20 4 20 10 14 10"/></svg>
+            </span>
+            <span class="setting-body">
+              <div class="setting-title">检查版本更新</div>
+              <div class="setting-sub" id="updateStatusSub">当前版本 v1.0.9 · 从 GitHub 检查最新版本</div>
+            </span>
+            <span class="setting-end">
+              <span class="setting-pill" id="updatePill">检查更新</span>
+            </span>
+          </button>
         </div>
       </section>
     </aside>
@@ -3525,6 +3608,25 @@ body.phone-preview .toast { bottom: 82px; }
     <div class="modal-actions">
       <button class="btn-ghost" id="confirmCancelBtn" type="button" style="margin-left:auto;">再想想</button>
       <button class="btn-danger" id="confirmOkBtn" type="button">确定</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- App Update Check Modal (Windows & Android GitHub Releases Checker) -->
+<dialog id="updateDialog">
+  <div class="modal-body">
+    <h2 id="updateTitle">检查版本更新</h2>
+    <div class="update-ver-row" id="updateVerRow" hidden>
+      <span class="update-badge" id="updateCurVer">当前 v1.0.9</span>
+      <span class="update-badge is-new" id="updateNewVer" hidden>最新 v1.0.9</span>
+    </div>
+    <p class="confirm-desc" id="updateDesc" style="margin-top:10px;">正在连接 GitHub 获取最新版本信息…</p>
+    <div class="update-notes" id="updateNotes" hidden></div>
+    <div class="update-meta" id="updateMeta" hidden></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="updateCloseBtn" type="button" style="margin-left:auto;">稍后再说</button>
+      <button class="btn-ghost" id="updatePageBtn" type="button" hidden>查看发布页</button>
+      <button class="btn-primary" id="updateDownloadBtn" type="button" hidden>下载新版</button>
     </div>
   </div>
 </dialog>
@@ -4133,6 +4235,20 @@ body.phone-preview .toast { bottom: 82px; }
     exportBtn: $("#exportBtn"),
     importBtn: $("#importBtn"),
     importFile: $("#importFile"),
+    checkUpdateBtn: $("#checkUpdateBtn"),
+    updateStatusSub: $("#updateStatusSub"),
+    updatePill: $("#updatePill"),
+    updateDialog: $("#updateDialog"),
+    updateTitle: $("#updateTitle"),
+    updateVerRow: $("#updateVerRow"),
+    updateCurVer: $("#updateCurVer"),
+    updateNewVer: $("#updateNewVer"),
+    updateDesc: $("#updateDesc"),
+    updateNotes: $("#updateNotes"),
+    updateMeta: $("#updateMeta"),
+    updateCloseBtn: $("#updateCloseBtn"),
+    updatePageBtn: $("#updatePageBtn"),
+    updateDownloadBtn: $("#updateDownloadBtn"),
     dialog: $("#habitDialog"),
     form: $("#habitForm"),
     dialogHeading: $("#dialogHeading"),
@@ -5675,6 +5791,242 @@ body.phone-preview .toast { bottom: 82px; }
   };
 
   UI.importBtn.onclick = () => UI.importFile.click();
+
+  /* ---------------- In-App Update Checker (Windows EXE & Android APK via GitHub Releases) ---------------- */
+  const APP_VERSION = "1.0.9";
+  const RELEASES_API_URL = "https://api.github.com/repos/Apollo465/orbit-stars/releases/latest";
+  const RELEASES_PAGE_URL = "https://github.com/Apollo465/orbit-stars/releases/latest";
+  let updateChecking = false;
+  let pendingAndroidUpdateResolve = null;
+
+  function detectAppPlatform() {
+    if (window.OrbitNative) {
+      if (typeof window.OrbitNative.platform === "string") return window.OrbitNative.platform;
+      if (typeof window.OrbitNative.getPlatform === "function") {
+        try { return String(window.OrbitNative.getPlatform() || ""); } catch (_) {}
+      }
+    }
+    return /Android/i.test(navigator.userAgent || "") ? "android" : "windows";
+  }
+
+  function normalizeVer(v) {
+    return String(v || "").trim().replace(/^v/i, "");
+  }
+
+  function compareSemver(remoteVer, localVer) {
+    const a = normalizeVer(remoteVer).split(".").map(n => parseInt(n, 10) || 0);
+    const b = normalizeVer(localVer).split(".").map(n => parseInt(n, 10) || 0);
+    const len = Math.max(a.length, b.length, 3);
+    for (let i = 0; i < len; i++) {
+      const av = a[i] || 0, bv = b[i] || 0;
+      if (av !== bv) return av > bv ? 1 : -1;
+    }
+    return 0;
+  }
+
+  function formatBytes(bytes) {
+    const b = Number(bytes) || 0;
+    if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+    if (b >= 1024) return `${Math.round(b / 1024)} KB`;
+    return `${b} B`;
+  }
+
+  function openExternalLink(url) {
+    const safeUrl = String(url || RELEASES_PAGE_URL);
+    if (window.OrbitNative && typeof window.OrbitNative.openExternal === "function") {
+      window.OrbitNative.openExternal(safeUrl);
+      return;
+    }
+    window.open(safeUrl, "_blank", "noopener,noreferrer");
+  }
+
+  window.orbitNativeUpdateResult = jsonStr => {
+    if (!pendingAndroidUpdateResolve) return;
+    const resolve = pendingAndroidUpdateResolve;
+    pendingAndroidUpdateResolve = null;
+    try {
+      resolve(JSON.parse(jsonStr));
+    } catch (_) {
+      resolve({ ok: false, error: "Invalid response" });
+    }
+  };
+
+  async function fetchLatestReleaseInfo() {
+    // 1. Windows Electron IPC (uses system proxy cleanly)
+    if (window.OrbitNative && typeof window.OrbitNative.checkForUpdates === "function") {
+      const maybePromise = window.OrbitNative.checkForUpdates();
+      if (maybePromise && typeof maybePromise.then === "function") {
+        return await maybePromise;
+      }
+      // 2. Android Java @JavascriptInterface async callback
+      return await new Promise(resolve => {
+        pendingAndroidUpdateResolve = resolve;
+        setTimeout(() => {
+          if (pendingAndroidUpdateResolve === resolve) {
+            pendingAndroidUpdateResolve = null;
+            resolve({ ok: false, error: "请求超时" });
+          }
+        }, 14000);
+      });
+    }
+    // 3. Standard browser fetch fallback
+    const res = await fetch(RELEASES_API_URL, { headers: { Accept: "application/vnd.github+json" } });
+    if (!res.ok) return { ok: false, status: res.status, error: `HTTP ${res.status}` };
+    const data = await res.json();
+    return {
+      ok: true,
+      tagName: String(data.tag_name || ""),
+      name: String(data.name || data.tag_name || ""),
+      body: String(data.body || ""),
+      htmlUrl: String(data.html_url || RELEASES_PAGE_URL),
+      publishedAt: String(data.published_at || ""),
+      assets: Array.isArray(data.assets)
+        ? data.assets.map(a => ({ name: String(a.name || ""), size: Number(a.size || 0), downloadUrl: String(a.browser_download_url || "") }))
+        : []
+    };
+  }
+
+  function showUpdateModal(opts) {
+    UI.updateTitle.textContent = opts.title || "检查版本更新";
+    UI.updateDesc.textContent = opts.desc || "";
+    UI.updateCurVer.textContent = `当前 v${APP_VERSION}`;
+    UI.updateVerRow.hidden = !opts.showVersions;
+    if (opts.latestVer) {
+      UI.updateNewVer.textContent = opts.hasNew ? `最新 v${opts.latestVer}` : `云端 v${opts.latestVer}`;
+      UI.updateNewVer.classList.toggle("is-new", Boolean(opts.hasNew));
+      UI.updateNewVer.hidden = false;
+    } else {
+      UI.updateNewVer.hidden = true;
+    }
+    if (opts.notes) {
+      UI.updateNotes.textContent = opts.notes;
+      UI.updateNotes.hidden = false;
+    } else {
+      UI.updateNotes.hidden = true;
+    }
+    if (opts.meta) {
+      UI.updateMeta.textContent = opts.meta;
+      UI.updateMeta.hidden = false;
+    } else {
+      UI.updateMeta.hidden = true;
+    }
+    if (opts.pageUrl) {
+      UI.updatePageBtn.hidden = false;
+      UI.updatePageBtn.onclick = () => {
+        openExternalLink(opts.pageUrl);
+        showToast("已在浏览器中打开 GitHub 发布页");
+      };
+    } else {
+      UI.updatePageBtn.hidden = true;
+    }
+    if (opts.downloadUrl) {
+      UI.updateDownloadBtn.hidden = false;
+      UI.updateDownloadBtn.textContent = opts.downloadLabel || "下载新版";
+      UI.updateDownloadBtn.onclick = () => {
+        openExternalLink(opts.downloadUrl);
+        showToast("已开始下载新版安装包，下载完成后直接覆盖安装即可（本地数据会自动保留）");
+        UI.updateDialog.close();
+      };
+    } else {
+      UI.updateDownloadBtn.hidden = true;
+    }
+    UI.updateCloseBtn.textContent = opts.closeLabel || "知道了";
+    if (!UI.updateDialog.open) UI.updateDialog.showModal();
+  }
+
+  if (UI.updateCloseBtn) {
+    UI.updateCloseBtn.onclick = () => UI.updateDialog.close();
+  }
+  if (UI.updateDialog) {
+    UI.updateDialog.addEventListener("click", ev => {
+      if (ev.target === UI.updateDialog) UI.updateDialog.close();
+    });
+  }
+
+  if (UI.checkUpdateBtn) {
+    UI.checkUpdateBtn.onclick = async () => {
+      if (updateChecking) return;
+      updateChecking = true;
+      UI.checkUpdateBtn.classList.add("is-checking");
+      if (UI.updatePill) UI.updatePill.textContent = "检查中…";
+      haptic(8);
+      try {
+        const result = await fetchLatestReleaseInfo();
+        if (!result || !result.ok || !result.tagName) {
+          if (UI.updateStatusSub) UI.updateStatusSub.textContent = `当前版本 v${APP_VERSION} · 暂无法连接 GitHub`;
+          showUpdateModal({
+            title: "无法连接更新服务器",
+            desc: "当前处于离线状态或暂时无法访问 GitHub Releases。你也可以直接前往发布页手动查看更新。",
+            showVersions: true,
+            pageUrl: RELEASES_PAGE_URL,
+            closeLabel: "关闭"
+          });
+          return;
+        }
+        const latestVer = normalizeVer(result.tagName);
+        const hasNew = compareSemver(latestVer, APP_VERSION) > 0;
+        const platform = detectAppPlatform();
+        const isAndroid = platform === "android";
+        const assets = Array.isArray(result.assets) ? result.assets : [];
+        const matchedAsset = isAndroid
+          ? assets.find(a => /\.apk$/i.test(a.name))
+          : assets.find(a => /\.exe$/i.test(a.name));
+        const notesClean = String(result.body || "")
+          .replace(/^#{1,6}\s+/gm, "")
+          .replace(/\*\*(.*?)\*\*/g, "$1")
+          .replace(/`([^`]+)`/g, "$1")
+          .trim()
+          .slice(0, 1000);
+
+        if (hasNew) {
+          if (UI.updateStatusSub) UI.updateStatusSub.textContent = `发现新版本 v${latestVer} · 点击下载更新`;
+          if (UI.updatePill) UI.updatePill.textContent = `新版 v${latestVer}`;
+          const sizeStr = matchedAsset && matchedAsset.size ? `（${formatBytes(matchedAsset.size)}）` : "";
+          showUpdateModal({
+            title: `发现新版本 v${latestVer}`,
+            desc: isAndroid
+              ? "检测到新的 Android 安装包，下载后直接覆盖安装即可，原有打卡记录与照片会自动保留。"
+              : "检测到新的 Windows 安装包，下载后直接覆盖安装即可，原有打卡记录与照片会自动保留。",
+            showVersions: true,
+            latestVer,
+            hasNew: true,
+            notes: notesClean || "本次更新包含功能优化与体验改进。",
+            meta: matchedAsset ? `安装包：${matchedAsset.name}${sizeStr}` : "前往 GitHub Releases 页面选择对应安装包",
+            pageUrl: result.htmlUrl || RELEASES_PAGE_URL,
+            downloadUrl: (matchedAsset && matchedAsset.downloadUrl) || result.htmlUrl || RELEASES_PAGE_URL,
+            downloadLabel: isAndroid ? `下载 APK${sizeStr}` : `下载 Windows 安装包`,
+            closeLabel: "稍后再说"
+          });
+        } else {
+          if (UI.updateStatusSub) UI.updateStatusSub.textContent = `当前已是最新版本 v${APP_VERSION}`;
+          if (UI.updatePill) UI.updatePill.textContent = "已是最新";
+          showUpdateModal({
+            title: "当前已是最新版本",
+            desc: `你正在使用的 铸星 · Orbit v${APP_VERSION} 已经是 GitHub 上的最新版本。`,
+            showVersions: true,
+            latestVer,
+            hasNew: false,
+            pageUrl: result.htmlUrl || RELEASES_PAGE_URL,
+            closeLabel: "好的"
+          });
+        }
+      } catch (_) {
+        showUpdateModal({
+          title: "检查更新失败",
+          desc: "网络请求未能完成，请检查网络后重试，或直接打开 GitHub 发布页查看。",
+          showVersions: true,
+          pageUrl: RELEASES_PAGE_URL,
+          closeLabel: "关闭"
+        });
+      } finally {
+        updateChecking = false;
+        UI.checkUpdateBtn.classList.remove("is-checking");
+        if (UI.updatePill && UI.updatePill.textContent === "检查中…") {
+          UI.updatePill.textContent = "检查更新";
+        }
+      }
+    };
+  }
   UI.importFile.addEventListener("change", async () => {
     const file = UI.importFile.files?.[0];
     if (!file) return;
