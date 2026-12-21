@@ -3524,7 +3524,7 @@ body.phone-preview .toast { bottom: 82px; }
             </span>
             <span class="setting-body">
               <div class="setting-title">检查版本更新</div>
-              <div class="setting-sub" id="updateStatusSub">当前版本 v1.0.9 · 从 GitHub 检查最新版本</div>
+              <div class="setting-sub" id="updateStatusSub">当前版本 v1.1.0 · 从 GitHub 检查最新版本</div>
             </span>
             <span class="setting-end">
               <span class="setting-pill" id="updatePill">检查更新</span>
@@ -3544,7 +3544,7 @@ body.phone-preview .toast { bottom: 82px; }
 
   <footer class="footer">
     <span>安静记录，只与昨天的自己对话。</span>
-    <span>100% 离线本地存储 · 铸星 Orbit v1.0.9</span>
+    <span>100% 离线本地存储 · 铸星 Orbit v1.1.0</span>
   </footer>
 
   <!-- Mobile / APK Native 3-Page Bottom Navigation Dock -->
@@ -3617,8 +3617,8 @@ body.phone-preview .toast { bottom: 82px; }
   <div class="modal-body">
     <h2 id="updateTitle">检查版本更新</h2>
     <div class="update-ver-row" id="updateVerRow" hidden>
-      <span class="update-badge" id="updateCurVer">当前 v1.0.9</span>
-      <span class="update-badge is-new" id="updateNewVer" hidden>最新 v1.0.9</span>
+      <span class="update-badge" id="updateCurVer">当前 v1.1.0</span>
+      <span class="update-badge is-new" id="updateNewVer" hidden>最新 v1.1.0</span>
     </div>
     <p class="confirm-desc" id="updateDesc" style="margin-top:10px;">正在连接 GitHub 获取最新版本信息…</p>
     <div class="update-notes" id="updateNotes" hidden></div>
@@ -5683,8 +5683,15 @@ body.phone-preview .toast { bottom: 82px; }
     UI.navRecordBtn.classList.toggle("active", page === "record");
     if (UI.navCosmosBtn) UI.navCosmosBtn.classList.toggle("active", page === "cosmos");
     if (page === "home") {
-      requestAnimationFrame(() => resizeCanvas());
+      requestAnimationFrame(() => {
+        resizeCanvas();
+        if (typeof ensureAnimLoop === "function") ensureAnimLoop();
+      });
     } else {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       const appEl = document.querySelector(".app");
       if (appEl) appEl.scrollTo({ top: 0, behavior: "smooth" });
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5793,7 +5800,7 @@ body.phone-preview .toast { bottom: 82px; }
   UI.importBtn.onclick = () => UI.importFile.click();
 
   /* ---------------- In-App Update Checker (Windows EXE & Android APK via GitHub Releases) ---------------- */
-  const APP_VERSION = "1.0.9";
+  const APP_VERSION = "1.1.0";
   const RELEASES_API_URL = "https://api.github.com/repos/Apollo465/orbit-stars/releases/latest";
   const RELEASES_PAGE_URL = "https://github.com/Apollo465/orbit-stars/releases/latest";
   let updateChecking = false;
@@ -6180,7 +6187,7 @@ body.phone-preview .toast { bottom: 82px; }
   function resizeCanvas() {
     const rect = UI.cosmos.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
     CW = rect.width;
     CH = rect.height;
     UI.cosmos.width = Math.round(CW * DPR);
@@ -10671,9 +10678,20 @@ body.phone-preview .toast { bottom: 82px; }
   UI.closeDossierBtn.onclick = () => UI.dossierDialog.close();
   UI.dossierDialog.addEventListener("click", ev => { if (ev.target === UI.dossierDialog) UI.dossierDialog.close(); });
 
+  let orbitHostPaused = false;
+  let lastFrameAt = 0;
+  function isCosmosActive() {
+    return !document.hidden && !orbitHostPaused && document.body.dataset.page === "home";
+  }
+
   function frame(t) {
     rafId = 0;
-    if (document.hidden) return; // 0% CPU/GPU drain while phone is locked or app is backgrounded!
+    if (!isCosmosActive()) return; // 0% CPU/GPU drain while minimized, backgrounded, or on Calendar/Cosmos pages!
+    if (!document.hasFocus() && (t - lastFrameAt) < 55) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+    lastFrameAt = t;
 
     // Smooth 3D drag momentum inertia & gentle tilt spring-back
     if (!isDraggingGlobe) {
@@ -10773,10 +10791,18 @@ body.phone-preview .toast { bottom: 82px; }
   }
 
   function ensureAnimLoop() {
-    if (!document.hidden && !rafId) {
+    if (isCosmosActive() && !rafId) {
       rafId = requestAnimationFrame(frame);
     }
   }
+  window.__orbitSetPaused = paused => {
+    orbitHostPaused = Boolean(paused);
+    if (orbitHostPaused) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    } else {
+      ensureAnimLoop();
+    }
+  };
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) ensureAnimLoop();
   });

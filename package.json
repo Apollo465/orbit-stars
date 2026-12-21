@@ -1,13 +1,14 @@
 {
   "name": "orbit-stars",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "铸星 · Orbit — 深空星体自律观测台（纯本地离线打卡应用）",
   "author": "Orbit",
   "main": "desktop/main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --x64",
+    "dist:win": "powershell -ExecutionPolicy Bypass -File windows/build.ps1",
+    "dist:win:electron": "electron-builder --win nsis --x64",
     "pack:win": "electron-builder --dir --win --x64"
   },
   "devDependencies": {

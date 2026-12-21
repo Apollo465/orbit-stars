@@ -8,9 +8,9 @@
 
 *安静记录，只与昨天的自己对话 · 每一次坚持，都在宇宙中亲手点亮并铸就一颗属于你的星体*
 
-[![Version](https://img.shields.io/badge/release-v1.0.9-F2B857?style=flat-square)](https://github.com/Apollo465/orbit-stars/releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-13223A?style=flat-square&logo=windows)](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9-Windows-Setup.exe)
-[![Android](https://img.shields.io/badge/Android-7.0%2B%20APK-1B7F5C?style=flat-square&logo=android)](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9.apk)
+[![Version](https://img.shields.io/badge/release-v1.1.0-F2B857?style=flat-square)](https://github.com/Apollo465/orbit-stars/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-13223A?style=flat-square&logo=windows)](https://github.com/Apollo465/orbit-stars/releases/download/v1.1.0/Orbit-v1.1.0-Windows-Setup.exe)
+[![Android](https://img.shields.io/badge/Android-7.0%2B%20APK-1B7F5C?style=flat-square&logo=android)](https://github.com/Apollo465/orbit-stars/releases/download/v1.1.0/Orbit-v1.1.0.apk)
 [![Offline](https://img.shields.io/badge/100%25%20离线-纯本地存储-5A6B8C?style=flat-square)](#-核心特性)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
@@ -20,12 +20,12 @@
 
 ## 下载安装
 
-直接点击下方链接下载最新 **`v1.0.9`** 安装包，或前往 **[Releases 页面](https://github.com/Apollo465/orbit-stars/releases/latest)** 查看更新说明与 SHA-256 校验值：
+直接点击下方链接下载最新 **`v1.1.0`** 安装包，或前往 **[Releases 页面](https://github.com/Apollo465/orbit-stars/releases/latest)** 查看更新说明与 SHA-256 校验值：
 
 | 平台 | 直接下载 | 系统要求 | 说明 |
 | --- | --- | --- | --- |
-| **Windows** | **[Orbit-v1.0.9-Windows-Setup.exe](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9-Windows-Setup.exe)** | Windows 10 / 11 (64 位) | 标准中文安装向导，支持自选安装目录、桌面与开始菜单快捷方式、三页极简桌面布局、原生「另存为」导出；卸载时自动保留本地打卡数据 |
-| **Android** | **[Orbit-v1.0.9.apk](https://github.com/Apollo465/orbit-stars/releases/download/v1.0.9/Orbit-v1.0.9.apk)** | Android 7.0+ (API 24+) | 全新自适应图标，直接安装使用；支持拍照/相册留影、本地备份导出与高清纪念海报保存 |
+| **Windows** | **[Orbit-v1.1.0-Windows-Setup.exe](https://github.com/Apollo465/orbit-stars/releases/download/v1.1.0/Orbit-v1.1.0-Windows-Setup.exe)** | Windows 10 / 11 (64 位) | **轻量原生 WebView2 版（安装包仅约 2 MB，解压不足 3 MB，后台自动休眠低内存）**；标准中文安装向导，支持三页极简布局与原生「另存为」导出，卸载自动保留本地数据 |
+| **Android** | **[Orbit-v1.1.0.apk](https://github.com/Apollo465/orbit-stars/releases/download/v1.1.0/Orbit-v1.1.0.apk)** | Android 7.0+ (API 24+) | 全新自适应图标，直接安装使用；支持拍照/相册留影、本地备份导出与高清纪念海报保存 |
 
 > **提示**：Windows 安装包目前为开源未签名版本，首次下载运行时如触发 Windows Defender SmartScreen 提示，点击「更多信息」→「仍要运行」即可正常安装。
 
@@ -75,12 +75,12 @@ Windows 桌面端与 Android 手机端统一采用 **「星辰 / 日历 / 星图
 ├── index.html                    # 应用核心前端（Windows 与 Android 共用）
 ├── fonts/                        # 本地离线字体资源（woff2）
 ├── docs/images/                  # 应用图标与界面展示截图
-├── desktop/                      # Windows 桌面端（Electron + NSIS）
-│   ├── main.js                   # 主进程（app://orbit 持久化源、原生保存、主题联动）
-│   ├── preload.js                # 安全桥接 window.OrbitNative
-│   ├── after-pack.js             # Windows EXE 图标与版本信息注入
-│   ├── scripts/generate-icon.py  # 高清应用图标生成脚本
-│   └── build/                    # Windows 图标（icon.ico / icon.png）
+├── windows/                      # Windows 轻量原生桌面端（.NET 4.8 WinForms + Edge WebView2 + NSIS）
+│   ├── OrbitApp.cs               # 原生宿主（固定 https://orbit.app 离线源、最小化自动挂起降内存、DWM 深浅标题栏）
+│   ├── app.manifest              # Per-Monitor V2 高清 DPI 清单
+│   ├── installer.nsi             # NSIS 安装向导脚本（约 2 MB）
+│   └── build.ps1                 # 一键原生编译与打包脚本
+├── desktop/                      # 图标资源与生成脚本（icon.ico / icon.png / generate-icon.py）
 ├── app/                          # Android 原生 WebView 工程（Gradle）
 ├── package.json                  # Windows 构建配置（electron-builder）
 └── LICENSE                       # MIT 开源协议
@@ -90,16 +90,15 @@ Windows 桌面端与 Android 手机端统一采用 **「星辰 / 日历 / 星图
 
 ## 从源码构建
 
-### 1. 构建 Windows 安装包（`.exe`）
+### 1. 构建 Windows 安装包（`.exe`，仅约 2 MB）
 
-环境要求：Node.js 18+（Windows 64 位）
+环境要求：Windows 10 / 11（内置 .NET Framework 4.8 `csc.exe`，无需额外安装 Visual Studio）+ NSIS（`makensis`）
 
-```bash
-npm install
-npm run dist:win
+```powershell
+powershell -ExecutionPolicy Bypass -File windows/build.ps1
 ```
 
-构建完成后，安装包位于 `dist-win/铸星-Orbit-v1.0.9-Windows-Setup.exe`。本地开发启动可执行 `npm start`。
+构建完成后，安装包位于 `dist-win/铸星-Orbit-v1.1.0-Windows-Setup.exe`（约 2.0 MB）。
 
 ### 2. 构建 Android 安装包（`.apk`）
 
@@ -117,7 +116,7 @@ npm run dist:win
 
 ## 数据与隐私说明
 
-- **Windows 数据位置**：`%APPDATA%\orbit-stars\`（卸载或覆盖升级安装包均**不会**删除你的本地打卡记录与照片）
+- **Windows 数据位置**：`%LOCALAPPDATA%\OrbitStars\`（卸载或覆盖升级安装包均**不会**删除你的本地打卡记录与照片）
 - **Android 数据位置**：应用私有 WebView 存储空间（`localStorage` + `IndexedDB`）
 - 建议定期在「星图 → 观测台设置 → 导出本地备份」中保存 `.json` 备份文件，换设备或重装系统时可一键无损恢复。
 

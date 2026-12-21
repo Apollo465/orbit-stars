@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("OrbitNative", {
   platform: "windows",
-  appVersion: "1.0.9",
+  appVersion: "1.1.0",
   saveFile(filename, mimeType, content) {
     ipcRenderer
       .invoke("orbit:save-file", {

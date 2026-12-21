@@ -9,8 +9,9 @@ app/build/
 *.iml
 .idea/
 
-# Windows Electron build artifacts
+# Windows build artifacts & downloaded SDKs
 dist-win/
+windows/vendor/
 
 # Release binaries (upload these to GitHub Releases instead of committing to git)
 *.apk

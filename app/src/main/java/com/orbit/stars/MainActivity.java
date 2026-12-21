@@ -486,7 +486,7 @@ public final class MainActivity extends Activity {
             conn.setConnectTimeout(12000);
             conn.setReadTimeout(12000);
             conn.setRequestProperty("Accept", acceptHeader);
-            conn.setRequestProperty("User-Agent", "Orbit-Stars-Android/1.0.9");
+            conn.setRequestProperty("User-Agent", "Orbit-Stars-Android/1.1.0");
             int code = conn.getResponseCode();
             if (code >= 200 && code < 300) {
                 StringBuilder sb = new StringBuilder();
